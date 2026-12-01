@@ -23,12 +23,13 @@ Chạy các lệnh từ thư mục gốc của repo trong môi trường của l
 
 - Hoàn thành `random_shift` trong `tinyarch/data.py`. Chạy `python tests/test_todos.py` và kiểm tra cả bảy test qua. Giải thích vì sao mỗi ảnh train cần một độ dịch riêng và phần trống dùng màu nền sau chuẩn hóa.
 - Chạy ít nhất ba thay đổi riêng lẻ ở seed 0, gồm ít nhất một kiến trúc khác CNN. Mỗi lượt có một dòng trong `results.csv`. Có thể thử ghép sau khi đo riêng từng thay đổi. Ba lượt bắt buộc là các lượt riêng lẻ.
-- So với CNN gốc ở seed 0. Giữ các cấu hình có `val_acc` giảm tối đa 0,5 điểm phần trăm và chọn `val_shift4` cao nhất trong số đó. Dùng các số đo trên test cho báo cáo cuối.
+- So với CNN gốc ở seed 0. Giữ các cấu hình có `val_acc` giảm tối đa 0,5 điểm phần trăm và chọn `val_shift4` cao nhất trong số đó. Nếu chưa có cấu hình đạt ngưỡng, thử thêm một thay đổi ở seed 0 rồi lọc lại. Dùng số đo trên test cho báo cáo cuối.
 - Chạy cấu hình chọn thêm seed 1 và 2. Dùng `python summary.py` để lấy trung bình và độ lệch chuẩn qua ba seed. Giải thích kết quả khi so cùng seed và mức đánh đổi giữa độ chính xác với khả năng chịu dịch. Ghi model, config, số đo và lý do chọn vào `report.md`.
 
 ## Bước 4 · Diffusion (tùy chọn)
 
-- Hoàn thành `q_sample` và `diffusion_loss` trong `tinyarch/diffusion.py`. Chạy `python tests/test_extra.py` và kiểm tra hai test về forward noising và dự đoán nhiễu.
+- Hoàn thành TODO-A `attention()` trong `tinyarch/attention.py` vì U-Net dùng self-attention. Làm tiếp `q_sample` và `diffusion_loss` trong `tinyarch/diffusion.py`.
+- Chạy `python tests/test_extra.py`. Kiểm tra ba test attention và hai test diffusion đều PASS. Hai test Mamba có thể báo FAIL nếu TODO-M còn trống.
 - Chạy `python diffuse.py --epochs 3`. Kiểm tra có `diffusion.csv` và `samples_200.png`, `samples_20.png`, `samples_5.png` tương ứng với 200, 20 và 5 lần gọi mạng. Dùng ảnh và số đo thời gian để giải thích tác động của số bước lấy mẫu.
 
 ## Trước khi nộp

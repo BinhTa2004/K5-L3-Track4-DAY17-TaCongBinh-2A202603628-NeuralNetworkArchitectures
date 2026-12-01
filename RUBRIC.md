@@ -6,7 +6,7 @@
 | 15 | `results.csv` do mã nộp sinh ra, đủ các lượt chạy và qua `verify.py --rerun 2`. |
 | 15 | Bước 3 có ít nhất ba thay đổi riêng lẻ ở seed 0, trong đó có ít nhất một kiến trúc khác CNN. Báo cáo giải thích cách chọn theo tập val và trình bày kết quả của cấu hình chọn ở seed 0, 1 và 2. |
 | 40 | `report.md` trả lời bốn câu hỏi trong README, có số đo từ CSV, đề xuất cấu hình và nêu một rủi ro còn lại. |
-| +10 | Bonus diffusion. Gửi mã đã hoàn thành, đủ test diffusion và có CSV, ảnh mẫu cùng phần so sánh ở 200, 20 và 5 lần gọi mạng. |
+| +10 | Bonus diffusion. Hoàn thành TODO-A, D1 và D2. Nộp mã qua các test attention và diffusion, CSV, ảnh mẫu và so sánh ở 200, 20 và 5 lần gọi mạng. |
 
 ## Chọn cấu hình Bước 3
 

@@ -544,7 +544,7 @@ details.hint>p{margin-top:.3em}
         <tbody>
           <tr><td><code>rnn</code> <code>lstm</code> <code>gru</code></td><td>28 hàng, mỗi bước một hàng 28 pixel; trả lời sau hàng cuối</td><td>không</td><td class="n">13,066<br>24,714<br>22,762</td></tr>
           <tr><td><code>cnn_attn</code></td><td>conv stem → 7×7 = 49 vị trí → 1 block self-attention</td><td>TODO-A</td><td class="n">15,306</td></tr>
-          <tr><td><code>vit</code></td><td>patch 4×4 → 49 token, 2 block, không conv</td><td>TODO-A</td><td class="n">19,594</td></tr>
+          <tr><td><code>vit</code></td><td>chiếu 49 patch 4×4 thành token, rồi qua 2 block attention (dùng <code>Conv2d</code> stride 4 để chiếu patch)</td><td>TODO-A</td><td class="n">19,594</td></tr>
           <tr><td><code>mamba</code></td><td>28 hàng, 2 block selective scan; chậm (vòng lặp Python)</td><td>TODO-M</td><td class="n">18,474</td></tr>
         </tbody>
       </table>
@@ -589,7 +589,7 @@ details.hint>p{margin-top:.3em}
     <div class="stack">
       <ol class="qs">
         <li><div><b>Thử ít nhất ba thay đổi riêng lẻ ở seed 0, gồm một kiến trúc khác CNN.</b><span>Ví dụ, thử CNN với augmentation, CNN với BatchNorm và LSTM. Dùng CNN gốc seed 0 để so trên cùng tập val.</span></div></li>
-        <li><div><b>Lọc theo <code>val_acc</code> rồi chọn <code>val_shift4</code> cao nhất.</b><span>Cho phép <code>val_acc</code> giảm tối đa 0,5 điểm phần trăm. Ví dụ, nếu CNN gốc đạt <code>0.982</code>, ngưỡng là <code>0.977</code>. Bạn có thể ghép hai thay đổi sau khi đã đo riêng. Chỉ các lượt riêng lẻ tính vào ba lượt bắt buộc.</span></div></li>
+        <li><div><b>Lọc theo <code>val_acc</code> rồi chọn <code>val_shift4</code> cao nhất.</b><span>Cho phép <code>val_acc</code> giảm tối đa 0,5 điểm phần trăm. Ví dụ, nếu CNN gốc đạt <code>0.982</code>, ngưỡng là <code>0.977</code>. Nếu chưa có cấu hình đạt ngưỡng, thử thêm một thay đổi ở seed 0. Có thể thử ghép sau khi đo riêng. Chỉ các lượt riêng lẻ tính vào ba lượt bắt buộc.</span></div></li>
         <li><div><b>Chạy cấu hình chọn thêm <code>--seed 1</code>, <code>--seed 2</code>.</b><span>Kết luận bằng trung bình ± độ lệch chuẩn 3 seed.</span></div></li>
       </ol>
       <p class="note">Bảng xếp theo <code>val_acc</code> và tách các lượt <code>--permute</code>. <b>n</b> là số dòng được tổng hợp. Giữ một dòng cho mỗi tổ hợp <code>(model, config, seed, permute)</code>. Dùng cột test cho báo cáo cuối.</p>
@@ -611,7 +611,7 @@ details.hint>p{margin-top:.3em}
   <h2>Diffusion: dùng mạng để sinh chữ số</h2>
   <div class="body c2w">
     <div class="stack">
-      <p>Cùng một U-Net tí hon học <b>sinh</b> chữ số thay vì đọc chúng: học đoán nhiễu đã thêm vào ảnh, rồi gỡ nhiễu từng bước.</p>
+      <p>U-Net học dự đoán nhiễu để sinh chữ số. Hoàn thành TODO-A <code>attention()</code> ở <code>tinyarch/attention.py</code> trước D1 và D2 vì U-Net dùng self-attention.</p>
       <table class="t">
         <thead><tr><th>TODO</th><th>viết</th></tr></thead>
         <tbody>
@@ -620,7 +620,7 @@ details.hint>p{margin-top:.3em}
         </tbody>
       </table>
       <ul class="cmds">
-        <li><button type="button" class="cmd">python tests/test_extra.py</button><span>2 test cuối là của D1, D2</span></li>
+        <li><button type="button" class="cmd">python tests/test_extra.py</button><span>Kiểm tra ba test attention và hai test diffusion đều PASS. Hai test Mamba có thể FAIL nếu TODO-M còn trống.</span></li>
         <li><button type="button" class="cmd">python diffuse.py --epochs 3</button><span>GPU laptop vài phút, CPU lâu hơn (hoặc <code>--n-train 20000</code>) → <code>samples_200/20/5.png</code>, <code>diffusion.csv</code></span></li>
       </ul>
     </div>

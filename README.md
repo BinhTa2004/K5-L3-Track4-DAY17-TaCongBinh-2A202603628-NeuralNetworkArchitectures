@@ -89,7 +89,7 @@ Kiểm tra CNN bằng ba câu hỏi:
 
 Mục tiêu là tăng độ chính xác khi chữ số lệch khỏi giữa khung hình. So các lượt thử ở seed 0 với CNN gốc cùng seed. Giữ cấu hình có `val_acc` giảm tối đa 0,5 điểm phần trăm, rồi chọn `val_shift4` cao nhất. Dùng số đo trên test cho báo cáo cuối.
 
-Ví dụ, nếu CNN gốc có `val_acc = 0.982`, ngưỡng là `0.977`.
+Ví dụ, nếu CNN gốc có `val_acc = 0.982`, ngưỡng là `0.977`. Nếu cả ba lượt đầu đều dưới ngưỡng, thử thêm một thay đổi ở seed 0 rồi lọc lại. Có thể thử `--augment 2` với CNN nếu chưa chạy cấu hình đó.
 
 Hoàn thành `random_shift` trong `tinyarch/data.py` để dịch ngẫu nhiên ảnh huấn luyện. Dùng `--augment` cho các model ở Bước 3. Chạy lượt xáo pixel (`--permute`) riêng.
 
@@ -115,7 +115,7 @@ Hoàn thành `random_shift` trong `tinyarch/data.py` để dịch ngẫu nhiên 
 |---|---|---|---|
 | `rnn`, `lstm`, `gru` | 28 hàng, mỗi bước một hàng 28 pixel; trả lời sau hàng cuối | không | 03 |
 | `cnn_attn` | conv stem → 7×7 = 49 vị trí → 1 block self-attention | TODO-A `attention()` | 04 |
-| `vit` | patch 4×4 → 49 token, 2 block, không conv | TODO-A `attention()` | 05 |
+| `vit` | chiếu 49 patch 4×4 thành token, rồi qua 2 block attention. Mã dùng `Conv2d` với stride 4 để chiếu patch | TODO-A `attention()` | 05 |
 | `mamba` | 28 hàng, 2 block selective scan; chậm (vòng lặp Python), thử ở seed 0 trước | TODO-M `selective_scan()` | 06 |
 
 TODO-A nằm ở `tinyarch/attention.py`, TODO-M ở `tinyarch/mamba.py`; kiểm tra bằng `python tests/test_extra.py`. Khi làm xong TODO-M, thử Mamba bằng `python train.py --model mamba --seed 0`.
@@ -137,8 +137,9 @@ Chạy lại cấu hình đã chọn ở seed 1 và 2. So kết quả qua ba see
 
 ## Bước 4 · Diffusion (tùy chọn, điểm cộng)
 
-Cùng U-Net tí hon học **sinh** chữ số thay vì đọc chúng. Viết TODO-D1 `q_sample()` và TODO-D2 `diffusion_loss()` trong
-`tinyarch/diffusion.py` (test: `tests/test_extra.py`), rồi:
+U-Net dùng self-attention, nên hoàn thành TODO-A `attention()` trong `tinyarch/attention.py` trước. Sau đó làm TODO-D1 `q_sample()` và TODO-D2 `diffusion_loss()` trong `tinyarch/diffusion.py`.
+
+Chạy `python tests/test_extra.py` và kiểm tra ba test attention và hai test diffusion đều PASS. Hai test Mamba có thể báo FAIL nếu bạn chưa làm TODO-M. Sau đó chạy diffusion.
 
 ```bash
 python diffuse.py --epochs 3      # GPU laptop ~2 phút; CPU ~9 phút (hoặc --n-train 20000) → samples_200/20/5.png, diffusion.csv
