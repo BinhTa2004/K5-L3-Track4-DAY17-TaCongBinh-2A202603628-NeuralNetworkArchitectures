@@ -1,6 +1,6 @@
 # Lab N17 · Từ mạng nơ-ron thô đến CNN, rồi làm nó tốt hơn
 
-**K5 L3 · Track 4 · Day 17 · Bài nộp cá nhân.** Xem [hướng dẫn nộp](SUBMISSION.md) và [rubric](RUBRIC.md).
+**K5 L3 · Track 4 · Day 17 · Bài nộp cá nhân.** Xem [checkpoint](CHECKPOINTS.md), [quy tắc làm bài](RULES.md), [hướng dẫn nộp](SUBMISSION.md) và [rubric](RUBRIC.md).
 
 Một đường thẳng, bốn bước, cùng một bộ dữ liệu MNIST (chữ số viết tay 28×28):
 
