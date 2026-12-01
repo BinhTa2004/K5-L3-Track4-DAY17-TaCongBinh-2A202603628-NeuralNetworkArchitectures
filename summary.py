@@ -29,8 +29,10 @@ def table(groups, title):
 
 def main(path="results.csv"):
     plain, perm = defaultdict(list), defaultdict(list)
-    for r in csv.DictReader(open(path)):
-        (perm if r["permute"] == "1" else plain)[(r["model"], r.get("config", ""))].append(r)
+    with open(path, encoding="utf-8-sig", newline="") as handle:
+        for row in csv.DictReader(handle):
+            groups = perm if row["permute"] == "1" else plain
+            groups[row["model"], row.get("config", "")].append(row)
     table(plain, "Ảnh thường, xếp theo val acc để tra cứu (cột test dùng cho báo cáo):")
     if perm:
         table(perm, "Shuffle test (--permute: pixel đã xáo), so với dòng cùng tên ở bảng trên:")

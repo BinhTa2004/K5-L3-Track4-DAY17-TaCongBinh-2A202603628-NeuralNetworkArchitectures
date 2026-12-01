@@ -357,10 +357,16 @@ details.hint>p{margin-top:.3em}
   <div class="body c2">
     <div class="stack">
       <ul class="cmds">
-        <li><button type="button" class="cmd">python -m venv .venv &amp;&amp; source .venv/bin/activate</button><span>môi trường riêng cho lab · Windows: <code>.venv\Scripts\activate</code></span></li>
-        <li><button type="button" class="cmd">pip install -r requirements.txt</button><span>torch và torchvision</span></li>
+        <li><button type="button" class="cmd">python -m venv .venv</button><span>Tạo môi trường cho lab</span></li>
+        <li>
+          <span>Chọn một lệnh kích hoạt theo terminal.</span>
+          <div class="hstack"><button type="button" class="cmd">.\.venv\Scripts\Activate.ps1</button><span>Windows PowerShell</span></div>
+          <div class="hstack"><button type="button" class="cmd">source .venv/bin/activate</button><span>Bash trên macOS hoặc Linux</span></div>
+        </li>
+        <li><button type="button" class="cmd">python -m pip install -r requirements.txt</button><span>torch và torchvision</span></li>
         <li><button type="button" class="cmd">python tests/test_todos.py</button><span>6 test cho Bước 1–3</span></li>
       </ul>
+      <p class="note">Nếu PowerShell chặn <code>Activate.ps1</code>, dùng <code>.\.venv\Scripts\python.exe</code> thay cho <code>python</code> sau khi tạo môi trường.</p>
       <p class="note">Lần chạy <code>train.py</code> đầu tiên tự tải MNIST vào <code>data/</code> (cần mạng một lần).</p>
     </div>
     <div class="stack">
@@ -516,7 +522,7 @@ details.hint>p{margin-top:.3em}
     </div>
     <div class="stack scrolly">
       <div class="todo">
-        <p class="what">TODO-3 <code>random_shift(x, max_px)</code>: dịch <b>mỗi</b> ảnh một (dx, dy) ngẫu nhiên trong [−max_px, max_px]; phần lộ ra tô màu nền. Chỉ dùng lúc train.</p>
+        <p class="what">TODO-3 <code>random_shift(x, max_px)</code>: dịch <b>mỗi</b> ảnh một (dx, dy) ngẫu nhiên trong [−max_px, max_px]; phần lộ ra tô màu nền. Dùng <code>--augment</code> khi train các model ở Bước 3. Chạy lượt xáo pixel (<code>--permute</code>) riêng.</p>
         <p class="test">test_3_random_shift</p>
         <details class="hint"><summary>Gợi ý 1 · ý tưởng</summary><p>Đệm ảnh thêm max_px mỗi phía, rồi cắt lại một ô 28×28 ở vị trí ngẫu nhiên, riêng cho từng ảnh. Màu nền không phải 0: ảnh đã chuẩn hoá, nền = <code>(0 - MEAN) / STD</code>.</p>
           <details class="hint"><summary>Gợi ý 2 · gần code</summary><p><code>F.pad(x, (m, m, m, m), value=bg)</code> → (B, 1, 28+2m, 28+2m). <code>torch.randint(0, 2*m + 1, (B, 2))</code> cho mỗi ảnh một góc cắt. Cắt từng ảnh <code>[:, oy:oy+28, ox:ox+28]</code>, rồi <code>torch.stack</code>.</p></details></details>
@@ -544,10 +550,11 @@ details.hint>p{margin-top:.3em}
       </table>
       <div class="cmdcol">
         <button type="button" class="cmd">python run_all.py --models rnn lstm gru --seeds 0</button>
-        <button type="button" class="cmd">python train.py --model lstm</button>
+        <button type="button" class="cmd">python train.py --model lstm --seed 0</button>
         <button type="button" class="cmd">python tests/test_extra.py</button>
       </div>
-      <p class="note">CNN gốc: 9,098 params. So cả <code>params</code>, <code>p95_ms</code>, <code>train_s</code>, không chỉ accuracy. Mamba: thử seed 0 trước.</p>
+      <p class="note">Dùng <code>--seed</code> cho một lượt <code>train.py</code> và <code>--seeds</code> cho một hoặc nhiều seed qua <code>run_all.py</code>. Sau khi làm TODO-M, thử <code>python train.py --model mamba --seed 0</code>.</p>
+      <p class="note">CNN gốc có 9.098 tham số. Khi so các model, xem cả <code>params</code>, <code>p95_ms</code> và <code>train_s</code> cùng accuracy.</p>
     </div>
     <div class="stack scrolly">
       <div class="reads" id="reads">
@@ -645,7 +652,7 @@ details.hint>p{margin-top:.3em}
       <details><summary><i>01</i><span>MNIST không tải được (mạng chặn, offline)</span></summary><p>Xin thư mục <code>data/MNIST/</code> từ một bạn đã tải được (hoặc USB của giảng viên), chép vào <code>data/</code> của bạn rồi chạy lại. Có file sẵn thì torchvision không tải nữa.</p></details>
       <details><summary><i>02</i><span>loss = nan</span></summary><p>Thường do 1b: exp rồi chia, hoặc log của 0. Dùng logsumexp. Vẫn nan: xem 1c có <b>trừ</b> lr·grad (không cộng) và có xoá grad không.</p></details>
       <details><summary><i>03</i><span>Lỗi shape (<code>mat1 and mat2 shapes cannot be multiplied</code>)</span></summary><p>In <code>x.shape</code> sau từng dòng và so với shape trên bảng Bước 1 / Bước 2. Hay gặp: quên duỗi ảnh (1a), quên đổi <code>b</code> thành (C_out, 1) (TODO-2), viết cứng 28 hay 3.</p></details>
-      <details><summary><i>04</i><span>verify.py báo dòng trùng</span></summary><p>Chạy lại cùng lệnh, cùng seed sẽ ghi thêm một dòng. Mở <code>results.csv</code>, xoá dòng thừa: mỗi (model, config, seed, permute) giữ một dòng. Mamba chậm: thử seed 0 trước.</p></details>
+      <details><summary><i>04</i><span>verify.py báo dòng trùng</span></summary><p>Chạy lại cùng lệnh, cùng seed sẽ ghi thêm một dòng. Mở <code>results.csv</code>, xoá dòng thừa: mỗi (model, config, seed, permute) giữ một dòng.</p></details>
       <details><summary><i>05</i><span>Máy chậm</span></summary><p>Cả lớp thống nhất <code>--n-train 20000</code> cho <b>mọi</b> lần chạy (verify.py đòi cùng <code>n_train</code>). Lỡ chạy với số khác: xoá <code>results.csv</code> và chạy lại.</p></details>
       </div>
     </div>

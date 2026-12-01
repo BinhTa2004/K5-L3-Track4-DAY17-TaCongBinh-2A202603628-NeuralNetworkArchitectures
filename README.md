@@ -14,11 +14,27 @@ Hướng dẫn tương tác (mở bằng trình duyệt, chạy offline): [`guid
 
 ## Bước 0 · Cài đặt (10 phút)
 
-```bash
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python tests/test_todos.py      # lúc đầu: 6 FAIL, vì bạn chưa viết TODO nào
+### Windows PowerShell
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python tests/test_todos.py
 ```
+
+Nếu PowerShell chặn `Activate.ps1`, sau khi tạo `.venv`, dùng `.\.venv\Scripts\python.exe` thay cho `python` trong các lệnh cài đặt, test và chạy lab.
+
+### Bash trên macOS hoặc Linux
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python tests/test_todos.py
+```
+
+Trên starter, `tests/test_todos.py` báo 6 FAIL vì các TODO còn trống.
 
 Lần chạy `train.py` đầu tiên tự tải MNIST vào `data/`.
 
@@ -75,7 +91,7 @@ Mục tiêu: robot đọc chữ số trên biển báo, và chữ số không ph
 **Tăng `val_shift4`, với `val_acc` giảm tối đa 0,5 điểm phần trăm so với CNN gốc.** Ở seed 0, giữ các cấu hình đạt ngưỡng `val_acc`, rồi chọn `val_shift4` cao nhất. So với CNN gốc ở cùng seed để dùng cùng tập val. Các số đo trên test dùng để báo cáo cuối.
 
 Trước hết viết TODO-3 `random_shift` trong `tinyarch/data.py` (augmentation: dịch mỗi ảnh train một khoảng
-ngẫu nhiên). Sau đó thử, **mỗi lần đổi một thứ**, theo một trong hai hướng.
+ngẫu nhiên). Dùng `--augment` cho các model ở Bước 3 và chạy lượt xáo pixel (`--permute`) riêng. Sau đó thử, **mỗi lần đổi một thứ**, theo một trong hai hướng.
 
 ![random_shift: mỗi ảnh train dịch một khoảng ngẫu nhiên, phần lộ ra tô màu nền](docs/img/augment.png)
 
@@ -83,7 +99,7 @@ ngẫu nhiên). Sau đó thử, **mỗi lần đổi một thứ**, theo một t
 
 | Núm | Lệnh | Ý tưởng |
 |---|---|---|
-| augmentation | `--augment 2` | cho model thấy chữ số lệch ngay lúc train (TODO-3); dùng được cho mọi model |
+| augmentation | `--augment 2` | cho model thấy chữ số lệch ngay lúc train (TODO-3); dùng cho CNN và các kiến trúc thử ở Bước 3 |
 | head | `--head gap` | lấy trung bình toàn ảnh thay vì flatten: quên vị trí. Xem cột params trước khi kết luận! |
 | BatchNorm | `--bn` | chuẩn hoá sau mỗi conv |
 | rộng hơn | `--width 16` | gấp đôi số kênh (đếm lại tham số!) |
@@ -100,13 +116,15 @@ ngẫu nhiên). Sau đó thử, **mỗi lần đổi một thứ**, theo một t
 | `rnn`, `lstm`, `gru` | 28 hàng, mỗi bước một hàng 28 pixel; trả lời sau hàng cuối | không | 03 |
 | `cnn_attn` | conv stem → 7×7 = 49 vị trí → 1 block self-attention | TODO-A `attention()` | 04 |
 | `vit` | patch 4×4 → 49 token, 2 block, không conv | TODO-A `attention()` | 05 |
-| `mamba` | 28 hàng, 2 block selective scan; chậm (vòng lặp Python), thử `--seeds 0` trước | TODO-M `selective_scan()` | 06 |
+| `mamba` | 28 hàng, 2 block selective scan; chậm (vòng lặp Python), thử ở seed 0 trước | TODO-M `selective_scan()` | 06 |
 
-TODO-A nằm ở `tinyarch/attention.py`, TODO-M ở `tinyarch/mamba.py`; kiểm tra bằng `python tests/test_extra.py`.
+TODO-A nằm ở `tinyarch/attention.py`, TODO-M ở `tinyarch/mamba.py`; kiểm tra bằng `python tests/test_extra.py`. Khi làm xong TODO-M, thử Mamba bằng `python train.py --model mamba --seed 0`.
+
+`train.py --seed` nhận một seed cho mỗi lượt chạy. `run_all.py --seeds` nhận một hoặc nhiều seed.
 
 ```bash
 python train.py --model cnn --augment 2
-python train.py --model lstm                       # hoặc: python run_all.py --models rnn lstm gru --seeds 0
+python train.py --model lstm --seed 0              # hoặc: python run_all.py --models rnn lstm gru --seeds 0
 python train.py --model lstm --augment 2           # kiến trúc mới + augmentation = đổi hai thứ: chạy sau khi đã đo từng thứ
 python summary.py
 ```
