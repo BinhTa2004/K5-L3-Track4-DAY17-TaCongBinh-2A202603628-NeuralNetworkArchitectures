@@ -165,3 +165,7 @@ Xem [RUBRIC.md](RUBRIC.md) để biết tiêu chí, bằng chứng và điểm b
 - Chọn bằng `val_shift4` trong số các cấu hình đạt ngưỡng `val_acc` ở Bước 3. Dùng số đo test cho báo cáo cuối.
 - `results.csv` phải do chính code của bạn sinh ra (giảng viên chạy lại một dòng bất kỳ).
 - Mọi lần chạy cùng `--n-train` (mặc định: toàn bộ 55,000 ảnh). Máy chậm: cả lớp dùng `--n-train 20000`.
+
+## Góp ý bài lab (30 giây)
+
+Mở [form góp ý bài lab](https://docs.google.com/forms/d/e/1FAIpQLSd8Mh7YkGEn-hnaePgbli4KqJ8-rkzCrFOIjr3YyCcrDs1UHA/viewform), chọn **Track 4** và **L3 · Day17**.
