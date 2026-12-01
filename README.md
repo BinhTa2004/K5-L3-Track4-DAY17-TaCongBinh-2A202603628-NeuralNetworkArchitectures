@@ -1,22 +1,38 @@
-# Lab N17 · Từ mạng nơ-ron thô đến CNN, rồi làm nó tốt hơn
+# Day 17 · Viết và kiểm thử MLP, CNN
 
-Một đường thẳng, bốn bước, cùng một bộ dữ liệu MNIST (chữ số viết tay 28×28):
+**K5 L3 · Track 4 · Day 17 · Bài nộp cá nhân.** Xem [checkpoint](CHECKPOINTS.md), [quy tắc làm bài](RULES.md), [hướng dẫn nộp](SUBMISSION.md) và [rubric](RUBRIC.md).
 
-![Bốn bước của lab: mạng thô, CNN, kiểm tra, cải tiến, diffusion tùy chọn](docs/img/path.png)
+Bạn sẽ tự viết perceptron nhiều lớp (MLP) và mạng tích chập (CNN) để phân loại chữ số viết tay trong MNIST. So sánh các cấu hình trên tập validation (val), chạy lại cấu hình đã chọn qua ba seed rồi nộp mã, CSV và báo cáo.
 
-Mỗi bước bạn viết một đoạn code nhỏ, chạy một lệnh train, và có thêm một dòng số đo trong `results.csv`.
-Bạn chọn model bằng tập **val**, chạy **3 seed** cho kết luận cuối, và viết một trang báo cáo có số.
+![Luồng làm bài từ MLP và CNN đến cải tiến, kèm bước diffusion tùy chọn](docs/img/path.png)
 
-Mọi thứ chạy trên CPU laptop: mạng thô train trong 1 giây, CNN khoảng 10 giây.
-Hướng dẫn tương tác (mở bằng trình duyệt, chạy offline): [`guide/index.html`](guide/index.html).
+Bạn có thể chạy luồng bắt buộc trên CPU. Trong lần kiểm thử Windows với 55.000 ảnh train và hai epoch, phần huấn luyện mất khoảng 3 giây mỗi lượt MLP và 27 giây mỗi lượt CNN gốc.
+
+Mở [hướng dẫn tương tác](guide/index.html) trong trình duyệt để xem hình và sao chép lệnh, kể cả khi offline.
 
 ## Bước 0 · Cài đặt (10 phút)
 
-```bash
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python tests/test_todos.py      # lúc đầu: 6 FAIL, vì bạn chưa viết TODO nào
+### Windows PowerShell
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python tests/test_todos.py
 ```
+
+Nếu PowerShell chặn `Activate.ps1`, sau khi tạo `.venv`, dùng `.\.venv\Scripts\python.exe` thay cho `python` trong các lệnh cài đặt, test và chạy lab.
+
+### Bash trên macOS hoặc Linux
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python tests/test_todos.py
+```
+
+Trên starter, `tests/test_todos.py` báo 6 FAIL vì các TODO còn trống.
 
 Lần chạy `train.py` đầu tiên tự tải MNIST vào `data/`.
 
@@ -31,13 +47,12 @@ File `tinyarch/raw.py`. Không `nn.Linear`, không optimizer: chỉ tensor và a
 | 1c `sgd_step` | `w ← w − lr·grad`, rồi xoá grad | một bước trên ví dụ tính tay |
 
 ```bash
-python tests/test_todos.py                 # 3 test test_1_* phải PASS
+python tests/test_todos.py                 # 3 test test_1* phải PASS
 python train.py --model raw_mlp            # 2 epoch, vài giây
 python train.py --model raw_mlp --seed 1   # rồi --seed 2: ba seed để có trung bình ± độ lệch chuẩn
 ```
 
-Vòng train nằm trong `train.py` (hàm `train_raw`): forward → loss → `backward()` → `sgd_step`. Đọc nó:
-bốn dòng đó là toàn bộ việc "học".
+Đọc `train_raw` trong `train.py`. Xem cách tính logits và loss, gọi `backward()` để tính gradient rồi cập nhật trọng số bằng `sgd_step`.
 
 ## Bước 2 · CNN và kiểm tra nó (30 phút)
 
@@ -57,33 +72,35 @@ python train.py --model cnn --permute
 python summary.py                          # bảng tóm tắt
 ```
 
-Mỗi lần chạy ghi một dòng vào `results.csv`: `val_acc`, `val_shift4` (val khi chữ số dịch phải 4 pixel), `test_acc`,
-`shift2_acc` / `shift4_acc` (như trên nhưng trên tập test, chỉ để báo cáo), `p50_ms` / `p95_ms` (latency batch 1 trên CPU), `params`, `train_s`.
+Mỗi lượt chạy thêm một dòng vào `results.csv`. Các cột accuracy dùng tỉ lệ từ 0 đến 1.
+
+- `val_acc` là độ chính xác trên ảnh validation gốc. `val_shift4` đo trên ảnh validation đã dịch phải 4 pixel.
+- `test_acc`, `shift2_acc` và `shift4_acc` dùng tập test, lần lượt với ảnh gốc, ảnh dịch phải 2 pixel và ảnh dịch phải 4 pixel.
+- `params` là số tham số. `train_s` là số giây huấn luyện. `p50_ms` và `p95_ms` là trung vị và phân vị 95 của thời gian dự đoán một ảnh trên CPU.
 
 ![Cùng một chữ số: ảnh gốc, dịch phải 4 pixel, và xáo pixel theo một hoán vị cố định](docs/img/tests.png)
 
 Kiểm tra CNN bằng ba câu hỏi:
-1. **Ít tham số hơn, có tốt hơn không?** So `raw_mlp` với `cnn` ở `val_acc` và `params`.
-2. **Xáo pixel** (`--permute`: mọi ảnh xáo theo cùng một hoán vị cố định). Model nào mất nhiều hơn? Vì sao?
-3. **Dịch chữ số** 4 pixel (`val_shift4`): CNN giữ được bao nhiêu? Đây là điểm yếu bạn sẽ sửa ở Bước 3.
+1. So `val_acc` và `params` của MLP và CNN.
+2. Với `--permute`, cả train, val và test dùng cùng một hoán vị pixel. So các lượt ảnh gốc và ảnh xáo ở seed 0 để đo tác động lên từng model.
+3. So `val_acc` và `val_shift4` của CNN gốc để đo ảnh hưởng của việc dịch ảnh.
 
-## Bước 3 · Cải tiến: đổi một núm, hoặc đổi kiến trúc (45 phút)
+## Bước 3 · Cải tiến CNN hoặc thử kiến trúc khác (45 phút)
 
-Mục tiêu: robot đọc chữ số trên biển báo, và chữ số không phải lúc nào cũng nằm giữa khung hình.
-**Tăng `val_shift4`, mà `val_acc` không tụt quá 0.5 điểm so với CNN gốc.** Chọn bằng tập val; `shift4_acc` trên test chỉ
-để báo cáo. Khi thử (seed 0), so với CNN gốc seed 0: cùng seed là cùng tập val. Kết luận cuối so trung bình 3 seed.
+Mục tiêu là tăng độ chính xác khi chữ số lệch khỏi giữa khung hình. So các lượt thử ở seed 0 với CNN gốc cùng seed. Giữ cấu hình có `val_acc` giảm tối đa 0,5 điểm phần trăm, rồi chọn `val_shift4` cao nhất. Dùng số đo trên test cho báo cáo cuối.
 
-Trước hết viết TODO-3 `random_shift` trong `tinyarch/data.py` (augmentation: dịch mỗi ảnh train một khoảng
-ngẫu nhiên). Sau đó thử, **mỗi lần đổi một thứ**, theo một trong hai hướng.
+Ví dụ, nếu CNN gốc có `val_acc = 0.982`, ngưỡng là `0.977`. Nếu cả ba lượt đầu đều dưới ngưỡng, thử thêm một thay đổi ở seed 0 rồi lọc lại. Có thể thử `--augment 2` với CNN nếu chưa chạy cấu hình đó.
+
+Hoàn thành `random_shift` trong `tinyarch/data.py` để dịch ngẫu nhiên ảnh huấn luyện. Dùng `--augment` cho các model ở Bước 3. Chạy lượt xáo pixel (`--permute`) riêng.
 
 ![random_shift: mỗi ảnh train dịch một khoảng ngẫu nhiên, phần lộ ra tô màu nền](docs/img/augment.png)
 
-**Hướng A · giữ CNN, đổi một núm** (so với cấu hình gốc `w8-flatten`):
+**Hướng A · đổi một thiết lập của CNN gốc `w8-flatten`**
 
-| Núm | Lệnh | Ý tưởng |
+| Thay đổi | Lệnh | Tác động |
 |---|---|---|
-| augmentation | `--augment 2` | cho model thấy chữ số lệch ngay lúc train (TODO-3); dùng được cho mọi model |
-| head | `--head gap` | lấy trung bình toàn ảnh thay vì flatten: quên vị trí. Xem cột params trước khi kết luận! |
+| augmentation | `--augment 2` | cho model thấy chữ số lệch ngay lúc train (TODO-3); dùng cho CNN và các kiến trúc thử ở Bước 3 |
+| head | `--head gap` | lấy trung bình theo chiều cao và chiều rộng của mỗi bản đồ đặc trưng trước lớp phân loại |
 | BatchNorm | `--bn` | chuẩn hoá sau mỗi conv |
 | rộng hơn | `--width 16` | gấp đôi số kênh (đếm lại tham số!) |
 | train lâu hơn | `--epochs 4` | gấp đôi thời gian train |
@@ -98,27 +115,31 @@ ngẫu nhiên). Sau đó thử, **mỗi lần đổi một thứ**, theo một t
 |---|---|---|---|
 | `rnn`, `lstm`, `gru` | 28 hàng, mỗi bước một hàng 28 pixel; trả lời sau hàng cuối | không | 03 |
 | `cnn_attn` | conv stem → 7×7 = 49 vị trí → 1 block self-attention | TODO-A `attention()` | 04 |
-| `vit` | patch 4×4 → 49 token, 2 block, không conv | TODO-A `attention()` | 05 |
-| `mamba` | 28 hàng, 2 block selective scan; chậm (vòng lặp Python), thử `--seeds 0` trước | TODO-M `selective_scan()` | 06 |
+| `vit` | chiếu 49 patch 4×4 thành token, rồi qua 2 block attention. Mã dùng `Conv2d` với stride 4 để chiếu patch | TODO-A `attention()` | 05 |
+| `mamba` | 28 hàng, 2 block selective scan; chậm (vòng lặp Python), thử ở seed 0 trước | TODO-M `selective_scan()` | 06 |
 
-TODO-A nằm ở `tinyarch/attention.py`, TODO-M ở `tinyarch/mamba.py`; kiểm tra bằng `python tests/test_extra.py`.
+TODO-A nằm ở `tinyarch/attention.py`, TODO-M ở `tinyarch/mamba.py`; kiểm tra bằng `python tests/test_extra.py`. Khi làm xong TODO-M, thử Mamba bằng `python train.py --model mamba --seed 0`.
+
+`train.py --seed` nhận một seed cho mỗi lượt chạy. `run_all.py --seeds` nhận một hoặc nhiều seed.
+
+Thử ít nhất ba thay đổi riêng lẻ ở seed 0, gồm một kiến trúc khác CNN. Ví dụ, chạy ba lệnh sau rồi xem bảng kết quả.
 
 ```bash
-python train.py --model cnn --augment 2
-python train.py --model lstm                       # hoặc: python run_all.py --models rnn lstm gru --seeds 0
-python train.py --model lstm --augment 2           # kiến trúc mới + augmentation = đổi hai thứ: chạy sau khi đã đo từng thứ
+python train.py --model cnn --augment 2 --seed 0
+python train.py --model cnn --bn --seed 0
+python train.py --model lstm --seed 0
 python summary.py
 ```
 
-Thử ít nhất 3 thay đổi (seed 0), trong đó **ít nhất một kiến trúc khác CNN**. Chọn cái tốt nhất **theo val**, có thể ghép
-2 thay đổi đã thắng (ví dụ `--augment 2 --width 16`, hoặc `--model lstm --augment 2`), rồi chạy nó thêm `--seed 1` và
-`--seed 2`. Chênh nhau ít hơn độ lệch chuẩn giữa các seed thì chưa nói được cái nào hơn. So kiến trúc nhớ nhìn cả
-`params`, `p95_ms` và `train_s`, không chỉ accuracy.
+Sau khi đo riêng LSTM và augmentation, bạn có thể thử ghép bằng `python train.py --model lstm --augment 2 --seed 0`. Lượt ghép không tính vào ba thay đổi bắt buộc.
+
+Chạy lại cấu hình đã chọn ở seed 1 và 2. So kết quả qua ba seed với CNN gốc, ghi trung bình và độ lệch chuẩn. Khi giải thích kết quả, xem cả số tham số, độ trễ dự đoán và thời gian huấn luyện.
 
 ## Bước 4 · Diffusion (tùy chọn, điểm cộng)
 
-Cùng U-Net tí hon học **sinh** chữ số thay vì đọc chúng. Viết TODO-D1 `q_sample()` và TODO-D2 `diffusion_loss()` trong
-`tinyarch/diffusion.py` (test: `tests/test_extra.py`), rồi:
+U-Net dùng self-attention, nên hoàn thành TODO-A `attention()` trong `tinyarch/attention.py` trước. Sau đó làm TODO-D1 `q_sample()` và TODO-D2 `diffusion_loss()` trong `tinyarch/diffusion.py`.
+
+Chạy `python tests/test_extra.py` và kiểm tra ba test attention và hai test diffusion đều PASS. Hai test Mamba có thể báo FAIL nếu bạn chưa làm TODO-M. Sau đó chạy diffusion.
 
 ```bash
 python diffuse.py --epochs 3      # GPU laptop ~2 phút; CPU ~9 phút (hoặc --n-train 20000) → samples_200/20/5.png, diffusion.csv
@@ -129,32 +150,27 @@ python diffuse.py --epochs 3      # GPU laptop ~2 phút; CPU ~9 phút (hoặc --
 So ảnh và thời gian ở 200 / 20 / 5 lần gọi mạng: thời gian sinh ảnh tỉ lệ với số lần gọi. Ảnh trên là một lần chạy mẫu;
 ảnh của bạn sẽ khác.
 
-## Nộp
+## Nộp bài
 
-`results.csv` + một trang báo cáo (`report.md`). Trước khi nộp, chạy `python verify.py --rerun 2`: in PASS / FAIL từng
-mục và train lại 2 dòng ngẫu nhiên để chắc CSV khớp code (giảng viên chạy đúng lệnh này). Lỡ chạy một lệnh hai lần:
-mở `results.csv` và xoá dòng thừa.
+Chạy `python verify.py --rerun 2` rồi làm theo [hướng dẫn nộp bài](SUBMISSION.md). Giữ một dòng do chương trình ghi cho mỗi tổ hợp `(model, config, seed, permute)`.
 
-Báo cáo trả lời, mỗi câu **có số từ CSV của bạn** (trung bình ± độ lệch chuẩn khi có 3 seed):
-1. Mạng thô vs CNN: accuracy và số tham số. Vì sao CNN ít tham số hơn mà vẫn tốt?
-2. Shuffle test: model nào mất nhiều hơn, và điều đó nói gì về giả định của CNN?
-3. Bước 3: bảng các thay đổi đã thử (`val_acc`, `val_shift4`, params, p95_ms, train_s). Thay đổi nào giúp chịu dịch, đổi lại
-   mất gì? Kiến trúc khác CNN (RNN/LSTM/attention/Mamba) thắng hay thua CNN ở đây, và vì sao?
-4. Đề xuất: cấu hình bạn chọn cho robot, với số đo 3 seed, và một rủi ro còn lại.
+Viết báo cáo một trang dựa trên số liệu của bạn.
+
+1. So số tham số và `val_acc` của MLP và CNN. Giải thích vai trò của việc dùng chung kernel.
+2. So độ chính xác ở seed 0 trước và sau khi xáo pixel cho mỗi model. Giải thích ảnh hưởng của vị trí tương đối giữa các pixel.
+3. Lập bảng các thay đổi ở seed 0 với `val_acc`, `val_shift4`, `params`, `p95_ms` và `train_s`. So ít nhất một kiến trúc khác với CNN gốc và giải thích sự đánh đổi.
+4. Ghi model và config đã chọn, lý do chọn, số đo qua ba seed và một rủi ro khi dùng thực tế.
 
 ## Chấm điểm
 
-| Điểm | Nội dung |
-|---|---|
-| 30 | TODO-1a/b/c, TODO-2, TODO-3 qua `tests/test_todos.py` |
-| 15 | `results.csv` đủ các mục `verify.py` kiểm tra, do code của bạn sinh ra |
-| 15 | Bước 3 làm đúng cách: mỗi dòng đổi một thứ, có ít nhất một kiến trúc khác CNN, chọn bằng val, cấu hình chọn có 3 seed |
-| 40 | báo cáo: bốn câu, có số, có đề xuất và rủi ro |
-| +10 | Bước 4 (tùy chọn) |
-| trần 60 | chọn cấu hình theo `test_acc`, hoặc một dòng CSV chạy lại không khớp |
+Xem [RUBRIC.md](RUBRIC.md) để biết tiêu chí, bằng chứng và điểm bonus.
 
 ## Quy tắc
 
-- So sánh và chọn bằng **`val_acc`**; `test_acc` chỉ để báo cáo cuối.
+- Chọn bằng `val_shift4` trong số các cấu hình đạt ngưỡng `val_acc` ở Bước 3. Dùng số đo test cho báo cáo cuối.
 - `results.csv` phải do chính code của bạn sinh ra (giảng viên chạy lại một dòng bất kỳ).
 - Mọi lần chạy cùng `--n-train` (mặc định: toàn bộ 55,000 ảnh). Máy chậm: cả lớp dùng `--n-train 20000`.
+
+## Góp ý bài lab (30 giây)
+
+Mở [form góp ý bài lab](https://docs.google.com/forms/d/e/1FAIpQLSd8Mh7YkGEn-hnaePgbli4KqJ8-rkzCrFOIjr3YyCcrDs1UHA/viewform), chọn **Track 4** và **L3 · Day17**.
