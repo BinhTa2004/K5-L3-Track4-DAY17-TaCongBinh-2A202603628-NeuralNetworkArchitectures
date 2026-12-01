@@ -3,7 +3,7 @@
     python summary.py                 # đọc results.csv
     python summary.py other.csv
 
-So sánh và chọn bằng VAL. Cột test đứng cuối, chỉ để báo cáo model bạn đã chọn.
+Chọn ở Bước 3 theo ngưỡng val_acc rồi xếp val_shift4. Cột test đứng cuối, chỉ để báo cáo model bạn đã chọn.
 """
 import csv, statistics, sys
 from collections import defaultdict
@@ -31,10 +31,10 @@ def main(path="results.csv"):
     plain, perm = defaultdict(list), defaultdict(list)
     for r in csv.DictReader(open(path)):
         (perm if r["permute"] == "1" else plain)[(r["model"], r.get("config", ""))].append(r)
-    table(plain, "Ảnh thường, xếp theo val acc (chọn bằng val; cột test chỉ để báo cáo):")
+    table(plain, "Ảnh thường, xếp theo val acc để tra cứu (cột test dùng cho báo cáo):")
     if perm:
         table(perm, "Shuffle test (--permute: pixel đã xáo), so với dòng cùng tên ở bảng trên:")
-    print("\nval shift4 = val khi chữ số dịch phải 4 pixel (mục tiêu Bước 3). "
+    print("\nBước 3: lọc theo ngưỡng val_acc, rồi chọn val_shift4 cao nhất. "
           "Chênh nhau ít hơn độ lệch chuẩn thì chưa nói được cái nào hơn.")
 
 

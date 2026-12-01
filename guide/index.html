@@ -345,8 +345,8 @@ details.hint>p{margin-top:.3em}
     <button type="button" class="opt" data-go="extra" style="--pc:var(--s4)"><b>4 · tùy chọn</b><h3>Diffusion</h3><p>dùng mạng để sinh chữ số · +10</p></button>
   </div>
   <div class="body c2" style="margin-top:1.2em">
-    <div class="card fill"><span class="lbl">NỘP</span><code>results.csv</code> (do code của bạn sinh ra) + <code>report.md</code>: một trang, 4 câu, câu nào cũng có số. Chạy <code>python verify.py</code> trước khi nộp.</div>
-    <div class="card tint"><span class="lbl" style="color:var(--ink2)">LUẬT CHỌN</span>So sánh và chọn bằng <b>val_acc</b>. <code>test_acc</code> chỉ để báo cáo cuối cùng.</div>
+    <div class="card fill"><span class="lbl">NỘP</span>Đẩy mã đã sửa, <code>results.csv</code> và <code>report.md</code> lên repo cá nhân. Xem <a href="../SUBMISSION.md">hướng dẫn nộp</a>.</div>
+    <div class="card tint"><span class="lbl" style="color:var(--ink2)">LUẬT CHỌN</span>Lọc theo ngưỡng <b>val_acc</b> rồi chọn <b>val_shift4</b> cao nhất. Dùng số đo test cho báo cáo cuối.</div>
   </div>
 </section>
 
@@ -507,7 +507,7 @@ details.hint>p{margin-top:.3em}
   <h2>Làm model chịu được chữ số lệch</h2>
   <div class="body c2w">
     <div class="stack">
-      <div class="card fill">Robot đọc chữ số trên biển báo, và chữ số không phải lúc nào cũng nằm giữa khung hình.<br><b>Mục tiêu: tăng <code>val_shift4</code>, mà <code>val_acc</code> không tụt quá 0.5 điểm so với CNN gốc.</b></div>
+      <div class="card fill">Robot đọc chữ số trên biển báo, và chữ số không phải lúc nào cũng nằm giữa khung hình.<br><b>Mục tiêu: tăng <code>val_shift4</code>, mà <code>val_acc</code> giảm tối đa 0,5 điểm phần trăm so với CNN gốc.</b></div>
       <p><b>A · giữ CNN, đổi một núm</b> so với gốc <code>w8-flatten</code> · hoặc <a href="#arch" data-go="arch"><b>B · đổi kiến trúc</b></a>. <span class="pill warn">mỗi lần đổi MỘT thứ</span></p>
       <table class="t" aria-label="Các núm" style="font-size:.95em">
         <thead><tr><th>núm</th><th>lệnh (bấm: copy cả dòng)</th><th>config trong CSV</th></tr></thead>
@@ -582,7 +582,7 @@ details.hint>p{margin-top:.3em}
     <div class="stack">
       <ol class="qs">
         <li><div><b>Thử ít nhất 3 thay đổi, seed 0, ít nhất một kiến trúc khác CNN.</b><span>So với CNN gốc seed 0: cùng seed là cùng tập val.</span></div></li>
-        <li><div><b>Chọn theo val.</b><span>Có thể ghép 2 thay đổi đã thắng (<code>--model lstm --augment 2</code>) sau khi đã đo từng cái: đó là đổi hai thứ.</span></div></li>
+        <li><div><b>Lọc theo val_acc, rồi chọn val_shift4 cao nhất.</b><span>Giữ cấu hình có <code>val_acc</code> giảm tối đa 0,5 điểm phần trăm so với CNN gốc seed 0. Có thể thử ghép hai thay đổi sau khi đã đo riêng. Lượt ghép không tính vào ba thay đổi bắt buộc.</span></div></li>
         <li><div><b>Chạy cấu hình chọn thêm <code>--seed 1</code>, <code>--seed 2</code>.</b><span>Kết luận bằng trung bình ± độ lệch chuẩn 3 seed.</span></div></li>
       </ol>
       <p class="note"><code>summary.py</code>: mỗi (model, config) một dòng, xếp theo val; dòng <code>--permute</code> ở bảng riêng. <b>n</b> = số seed. Cột <b>test</b> đứng cuối, chỉ để báo cáo.</p>
@@ -630,14 +630,14 @@ details.hint>p{margin-top:.3em}
 
 <!-- ===================== 10 · NỘP ===================== -->
 <section class="slide" data-sec="s5" data-title="Nộp" id="submit">
-  <div class="kick">Nộp <span class="chip"><code>results.csv</code> + <code>report.md</code></span></div>
+  <div class="kick">Nộp <span class="chip">Mã đã sửa + <code>results.csv</code> + <code>report.md</code></span></div>
   <h2>Kiểm tra, viết báo cáo, nộp</h2>
   <div class="body c2">
     <div class="stack scrolly">
-      <ul class="cmds"><li><button type="button" class="cmd">python verify.py --rerun 2</button><span>PASS / FAIL từng mục, train lại 2 dòng để so</span></li></ul>
+      <ul class="cmds"><li><button type="button" class="cmd">python verify.py --rerun 2</button><span>PASS / FAIL từng mục, train lại hai dòng và đối chiếu các accuracy</span></li></ul>
       <ul class="chk">
-        <li>6 test TODO</li><li><code>raw_mlp</code> đủ 3 seed</li><li><code>cnn</code> gốc đủ 3 seed</li><li><code>--permute</code>: raw_mlp, cnn</li><li>≥ 3 thay đổi ở Bước 3</li><li>≥ 1 kiến trúc khác CNN</li>
-        <li>cấu hình chọn đủ 3 seed</li><li>không có dòng trùng</li><li>cùng <code>n_train</code></li><li><code>report.md</code> có số đo</li><li>2 dòng chạy lại khớp</li>
+        <li>Các test TODO</li><li><code>raw_mlp</code> đủ 3 seed</li><li><code>cnn</code> gốc đủ 3 seed</li><li><code>--permute</code>: raw_mlp, cnn</li><li>≥ 3 thay đổi riêng lẻ ở seed 0</li><li>≥ 1 kiến trúc khác CNN ở seed 0</li>
+        <li>một cấu hình thử đủ 3 seed</li><li>không có dòng trùng</li><li>cùng <code>n_train</code></li><li><code>report.md</code> có số đo</li><li>2 dòng chạy lại khớp</li>
       </ul>
       <div class="hstack"><button type="button" class="btn primary" id="copy-report">Copy mẫu report.md</button><span class="note">4 câu, có số từ CSV</span></div>
       <div class="trouble">
@@ -655,7 +655,7 @@ details.hint>p{margin-top:.3em}
         <tbody>
           <tr><td class="n"><b>30</b></td><td>TODO-1a/b/c, TODO-2, TODO-3: 6 test PASS</td></tr>
           <tr><td class="n"><b>15</b></td><td><code>results.csv</code> qua <code>verify.py</code>, do code của bạn sinh ra</td></tr>
-          <tr><td class="n"><b>15</b></td><td>Bước 3: mỗi dòng đổi một thứ, có ít nhất một kiến trúc khác CNN, chọn bằng val, 3 seed</td></tr>
+          <tr><td class="n"><b>15</b></td><td>Bước 3: mỗi dòng đổi một thứ, có ít nhất một kiến trúc khác CNN, chọn theo ngưỡng val_acc rồi xếp val_shift4, 3 seed</td></tr>
           <tr><td class="n"><b>40</b></td><td>báo cáo: bốn câu, có số, có đề xuất và rủi ro</td></tr>
           <tr><td class="n"><b>+10</b></td><td>Bước 4 (tùy chọn)</td></tr>
           <tr><td class="n" style="color:var(--bad);white-space:nowrap"><b>trần 60</b></td><td>chọn theo <code>test_acc</code>, hoặc dòng CSV chạy lại không khớp</td></tr>
@@ -1030,7 +1030,7 @@ var REPORT=[
 "",
 "Điều đó nói gì về giả định của CNN:",
 "",
-"## 3. Bước 3: các thay đổi đã thử (seed 0, mỗi dòng đổi một thứ)",
+"## 3. Bước 3: các thay đổi đã thử (seed 0, mỗi lượt riêng đổi một thứ)",
 "| model | config | val_acc | val_shift4 | params | p95_ms | train_s |",
 "|---|---|---|---|---|---|---|",
 "| cnn | w8-flatten (gốc) |  |  |  |  |  |",
@@ -1041,7 +1041,7 @@ var REPORT=[
 "",
 "## 4. Đề xuất cho robot",
 "Cấu hình chọn (chọn theo val): ...",
-"Số đo 3 seed: val_acc ... ± ..., val_shift4 ... ± ..., test_acc ... ± ...",
+"Model/config chọn: ... (ghi đúng tên trong CSV). So với CNN gốc seed 0: val_acc giảm ... điểm phần trăm; val_shift4 ... . Số đo 3 seed: val_acc ... ± ..., val_shift4 ... ± ..., test_acc ... ± ...",
 "Một rủi ro còn lại: ...",
 ""].join("\n");
 $("#copy-report").onclick=function(){copyText(REPORT)};

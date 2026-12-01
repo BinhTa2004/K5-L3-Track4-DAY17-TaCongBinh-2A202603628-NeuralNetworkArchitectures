@@ -1,5 +1,7 @@
 # Lab N17 · Từ mạng nơ-ron thô đến CNN, rồi làm nó tốt hơn
 
+**K5 L3 · Track 4 · Day 17 · Bài nộp cá nhân.** Xem [hướng dẫn nộp](SUBMISSION.md) và [rubric](RUBRIC.md).
+
 Một đường thẳng, bốn bước, cùng một bộ dữ liệu MNIST (chữ số viết tay 28×28):
 
 ![Bốn bước của lab: mạng thô, CNN, kiểm tra, cải tiến, diffusion tùy chọn](docs/img/path.png)
@@ -70,8 +72,7 @@ Kiểm tra CNN bằng ba câu hỏi:
 ## Bước 3 · Cải tiến: đổi một núm, hoặc đổi kiến trúc (45 phút)
 
 Mục tiêu: robot đọc chữ số trên biển báo, và chữ số không phải lúc nào cũng nằm giữa khung hình.
-**Tăng `val_shift4`, mà `val_acc` không tụt quá 0.5 điểm so với CNN gốc.** Chọn bằng tập val; `shift4_acc` trên test chỉ
-để báo cáo. Khi thử (seed 0), so với CNN gốc seed 0: cùng seed là cùng tập val. Kết luận cuối so trung bình 3 seed.
+**Tăng `val_shift4`, với `val_acc` giảm tối đa 0,5 điểm phần trăm so với CNN gốc.** Ở seed 0, giữ các cấu hình đạt ngưỡng `val_acc`, rồi chọn `val_shift4` cao nhất. So với CNN gốc ở cùng seed để dùng cùng tập val. Các số đo trên test dùng để báo cáo cuối.
 
 Trước hết viết TODO-3 `random_shift` trong `tinyarch/data.py` (augmentation: dịch mỗi ảnh train một khoảng
 ngẫu nhiên). Sau đó thử, **mỗi lần đổi một thứ**, theo một trong hai hướng.
@@ -110,10 +111,7 @@ python train.py --model lstm --augment 2           # kiến trúc mới + augmen
 python summary.py
 ```
 
-Thử ít nhất 3 thay đổi (seed 0), trong đó **ít nhất một kiến trúc khác CNN**. Chọn cái tốt nhất **theo val**, có thể ghép
-2 thay đổi đã thắng (ví dụ `--augment 2 --width 16`, hoặc `--model lstm --augment 2`), rồi chạy nó thêm `--seed 1` và
-`--seed 2`. Chênh nhau ít hơn độ lệch chuẩn giữa các seed thì chưa nói được cái nào hơn. So kiến trúc nhớ nhìn cả
-`params`, `p95_ms` và `train_s`, không chỉ accuracy.
+Thử ít nhất ba thay đổi riêng lẻ ở seed 0, trong đó **ít nhất một kiến trúc khác CNN**. Sau khi đo riêng từng thay đổi, bạn có thể thử ghép hai thay đổi đã thắng. Lượt ghép không tính vào ba thay đổi bắt buộc. Chạy cấu hình đã chọn thêm `--seed 1` và `--seed 2`, rồi đối chiếu trung bình ± độ lệch chuẩn với CNN gốc. Nếu chênh lệch nhỏ hơn độ lệch chuẩn giữa các seed, ghi rõ mức độ bất định. Khi so kiến trúc, xem thêm `params`, `p95_ms` và `train_s`.
 
 ## Bước 4 · Diffusion (tùy chọn, điểm cộng)
 
@@ -131,9 +129,7 @@ So ảnh và thời gian ở 200 / 20 / 5 lần gọi mạng: thời gian sinh �
 
 ## Nộp
 
-`results.csv` + một trang báo cáo (`report.md`). Trước khi nộp, chạy `python verify.py --rerun 2`: in PASS / FAIL từng
-mục và train lại 2 dòng ngẫu nhiên để chắc CSV khớp code (giảng viên chạy đúng lệnh này). Lỡ chạy một lệnh hai lần:
-mở `results.csv` và xoá dòng thừa.
+Đẩy mã đã sửa, `results.csv` và `report.md` lên repo cá nhân. Nếu làm bonus diffusion, nộp thêm CSV và các ảnh mẫu. Xem [danh sách file, tên repo, kênh và hạn nộp](SUBMISSION.md). Chạy `python verify.py --rerun 2` trước khi gửi link. Nếu lỡ chạy lại cùng cấu hình và seed, giữ một dòng cho lượt chạy đó trong `results.csv`.
 
 Báo cáo trả lời, mỗi câu **có số từ CSV của bạn** (trung bình ± độ lệch chuẩn khi có 3 seed):
 1. Mạng thô vs CNN: accuracy và số tham số. Vì sao CNN ít tham số hơn mà vẫn tốt?
@@ -144,17 +140,10 @@ Báo cáo trả lời, mỗi câu **có số từ CSV của bạn** (trung bình
 
 ## Chấm điểm
 
-| Điểm | Nội dung |
-|---|---|
-| 30 | TODO-1a/b/c, TODO-2, TODO-3 qua `tests/test_todos.py` |
-| 15 | `results.csv` đủ các mục `verify.py` kiểm tra, do code của bạn sinh ra |
-| 15 | Bước 3 làm đúng cách: mỗi dòng đổi một thứ, có ít nhất một kiến trúc khác CNN, chọn bằng val, cấu hình chọn có 3 seed |
-| 40 | báo cáo: bốn câu, có số, có đề xuất và rủi ro |
-| +10 | Bước 4 (tùy chọn) |
-| trần 60 | chọn cấu hình theo `test_acc`, hoặc một dòng CSV chạy lại không khớp |
+Xem [RUBRIC.md](RUBRIC.md) để biết tiêu chí, bằng chứng và điểm bonus.
 
 ## Quy tắc
 
-- So sánh và chọn bằng **`val_acc`**; `test_acc` chỉ để báo cáo cuối.
+- Chọn bằng `val_shift4` trong số các cấu hình đạt ngưỡng `val_acc` ở Bước 3. Dùng số đo test cho báo cáo cuối.
 - `results.csv` phải do chính code của bạn sinh ra (giảng viên chạy lại một dòng bất kỳ).
 - Mọi lần chạy cùng `--n-train` (mặc định: toàn bộ 55,000 ảnh). Máy chậm: cả lớp dùng `--n-train 20000`.
