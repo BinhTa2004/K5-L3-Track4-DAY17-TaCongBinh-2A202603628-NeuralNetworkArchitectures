@@ -1,17 +1,17 @@
 # Nộp bài Day 17 · K5 L3 · Track 4
 
-Mỗi học viên nộp một repo GitHub cá nhân. Giữ cấu trúc thư mục của lab để Coach chạy lại test và các thí nghiệm.
+Nộp repo GitHub cá nhân. Giữ cấu trúc lab để Coach chạy lại test và thí nghiệm.
 
 ## Tên repo
 
-Dùng mẫu `K5-L3-Track4-DAY17-HoVaTen-MSSV-NeuralNetworkArchitectures`. Viết họ tên không dấu và không khoảng trắng. Điền mã số của bạn vào phần `MSSV`.
+Dùng mẫu `K5-L3-Track4-DAY17-HoVaTen-MSSV-NeuralNetworkArchitectures`. Viết họ tên không dấu, không khoảng trắng và điền mã số vào `MSSV`.
 
 ## File nộp
 
 | File | Nội dung |
 |---|---|
-| `tinyarch/` và các tệp mã lab bạn đã sửa | Mã thực hiện TODO và tạo kết quả để Coach chạy lại. Giữ các script và test của starter trong repo. |
-| `results.csv` | Do `train.py` sinh ra. Gồm các baseline, các lượt xáo pixel, các thử nghiệm ở seed 0 và cấu hình chọn ở ba seed. |
+| `tinyarch/` và các tệp mã lab bạn đã sửa | Mã làm TODO và tạo kết quả. Giữ các script và test của starter. |
+| `results.csv` | Đầu ra của `train.py` cho baseline, xáo pixel, lượt thử seed 0 và cấu hình chọn qua ba seed. |
 | `report.md` | Báo cáo một trang ở gốc repo. Dùng bốn câu hỏi trong README hoặc nút sao chép mẫu trong guide. Ghi cả tên model và config chọn. |
 | `diffusion.csv`, `samples_200.png`, `samples_20.png`, `samples_5.png` | Chỉ nộp khi làm bonus diffusion. Gồm kết quả đo và ba ảnh cùng cấu hình. |
 
@@ -23,7 +23,7 @@ python verify.py --rerun 2
 
 ## Đẩy repo và gửi link
 
-1. Tạo repo GitHub trống trên tài khoản của bạn. Nếu `origin` vẫn trỏ về repo đề bài, đổi tên remote đó thành `upstream` rồi thêm `origin` là URL clone của repo cá nhân. Thay URL mẫu bằng URL của bạn.
+1. Tạo repo GitHub trống. Nếu `origin` trỏ về repo đề, chạy các lệnh sau với URL clone của repo cá nhân.
 
    ```bash
    git remote rename origin upstream
@@ -31,7 +31,23 @@ python verify.py --rerun 2
    git remote -v
    ```
 
-2. Chạy `git status --short` để xem thay đổi. Stage `tinyarch/`, `results.csv`, `report.md` và các file nộp thêm ở bảng trên nếu có. Kiểm tra lại bằng `git diff --cached --name-only`, rồi commit và chạy `git push -u origin HEAD`.
-3. Mở repo cá nhân trên GitHub và kiểm tra đủ file. Gửi URL repo vào kênh nhận bài Day 17 do Key Coach thông báo. Nếu dùng repo riêng tư, cấp quyền xem bài theo hướng dẫn của lớp.
+2. Thêm mã, CSV và báo cáo vào commit.
+
+   ```bash
+   git status --short
+   git add -- tinyarch/ results.csv report.md
+   ```
+
+   Dùng `git add --` để thêm các file mã khác bạn đã sửa và các file bonus trong bảng nếu có.
+
+3. Kiểm tra danh sách file, rồi commit và push.
+
+   ```bash
+   git diff --cached --name-only
+   git commit -m "Nộp bài Day 17"
+   git push -u origin HEAD
+   ```
+
+4. Mở repo trên GitHub để kiểm tra file rồi gửi URL vào kênh nhận bài Day 17 do Key Coach thông báo. Nếu repo riêng tư, cấp quyền xem theo hướng dẫn của lớp.
 
 Hạn mặc định theo quy định chung là **23:59 ngày làm lab, giờ Việt Nam (UTC+7)**. Dùng mốc riêng nếu Key Coach đã thông báo cho lớp.

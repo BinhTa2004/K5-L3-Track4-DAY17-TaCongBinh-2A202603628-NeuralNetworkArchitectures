@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>N17 Lab Copilot</title>
+<title>Hướng dẫn lab Day 17</title>
 <meta name="description" content="Hướng dẫn lab N17: mạng nơ-ron thô, rồi CNN, kiểm tra CNN, rồi cải tiến từng núm một trên MNIST.">
 <style>
 /* N17 · Lab copilot v2. One 16:9 board at a time, scaled with container units. Each step has its own ink. */
@@ -335,13 +335,13 @@ details.hint>p{margin-top:.3em}
 <!-- ===================== 1 · BẮT ĐẦU ===================== -->
 <section class="slide cover" data-sec="s0" data-title="Bắt đầu" id="start">
   <div class="kick">AI20K · N17 · Lab <span class="chip">khoảng 2 giờ · laptop CPU là đủ</span></div>
-  <h1>Mạng thô → CNN → <em>kiểm tra</em> → làm tốt hơn</h1>
-  <p class="lead">Một bộ dữ liệu: MNIST, chữ số viết tay 28×28. Mỗi bước: viết một TODO nhỏ, chạy một lệnh train, có thêm một dòng trong <code>results.csv</code>.</p>
+  <h1>Viết và kiểm thử MLP, CNN</h1>
+  <p class="lead">Viết MLP và CNN để phân loại chữ số MNIST. Dùng <code>results.csv</code> để so các cấu hình trên tập validation (val) và viết báo cáo.</p>
   <div class="path">
     <button type="button" data-go="setup" style="--pc:var(--s0)"><b>0 · 10′</b><h3>Cài đặt</h3><p>venv, rồi thấy 6 test FAIL</p></button>
     <button type="button" data-go="raw" style="--pc:var(--s1)"><b>1 · 25′</b><h3>Mạng thô</h3><p><code>raw.py</code>: forward, loss, SGD</p></button>
     <button type="button" data-go="conv" style="--pc:var(--s2)"><b>2 · 30′</b><h3>CNN + kiểm tra</h3><p><code>conv.py</code>: conv2d; xáo pixel, dịch chữ số</p></button>
-    <button type="button" data-go="improve" style="--pc:var(--s3)"><b>3 · 45′</b><h3>Cải tiến</h3><p>núm CNN hoặc kiến trúc khác (RNN, LSTM, attention, Mamba)</p></button>
+    <button type="button" data-go="improve" style="--pc:var(--s3)"><b>3 · 45′</b><h3>Cải tiến</h3><p>thử thay đổi CNN hoặc đổi kiến trúc</p></button>
     <button type="button" class="opt" data-go="extra" style="--pc:var(--s4)"><b>4 · tùy chọn</b><h3>Diffusion</h3><p>dùng mạng để sinh chữ số · +10</p></button>
   </div>
   <div class="body c2" style="margin-top:1.2em">
@@ -353,7 +353,7 @@ details.hint>p{margin-top:.3em}
 <!-- ===================== 2 · BƯỚC 0 ===================== -->
 <section class="slide" data-sec="s0" data-title="Bước 0 · Cài đặt" id="setup">
   <div class="kick">Bước 0 <span class="chip">10 phút</span></div>
-  <h2>Cài đặt, rồi thấy 6 FAIL</h2>
+  <h2>Cài đặt và chạy test starter</h2>
   <div class="body c2">
     <div class="stack">
       <ul class="cmds">
@@ -364,7 +364,7 @@ details.hint>p{margin-top:.3em}
           <div class="hstack"><button type="button" class="cmd">source .venv/bin/activate</button><span>Bash trên macOS hoặc Linux</span></div>
         </li>
         <li><button type="button" class="cmd">python -m pip install -r requirements.txt</button><span>torch và torchvision</span></li>
-        <li><button type="button" class="cmd">python tests/test_todos.py</button><span>6 test cho Bước 1–3</span></li>
+        <li><button type="button" class="cmd">python tests/test_todos.py</button><span>Starter báo 1 PASS và 6 FAIL ở các TODO</span></li>
       </ul>
       <p class="note">Nếu PowerShell chặn <code>Activate.ps1</code>, dùng <code>.\.venv\Scripts\python.exe</code> thay cho <code>python</code> sau khi tạo môi trường.</p>
       <p class="note">Lần chạy <code>train.py</code> đầu tiên tự tải MNIST vào <code>data/</code> (cần mạng một lần).</p>
@@ -389,7 +389,7 @@ details.hint>p{margin-top:.3em}
   <div class="body" style="grid-template-columns:1.18fr .82fr">
     <div class="stack">
       <svg id="mlpsvg" viewBox="0 0 440 112" role="img" aria-label="784 số vào, 64 nơ-ron ẩn, 10 logits ra" style="width:100%;display:block"></svg>
-      <p class="note">Vòng train trong <code>train.py</code> (hàm <code>train_raw</code>). Bốn dòng này là toàn bộ việc "học":</p>
+      <p class="note">Trong <code>train_raw</code>, model tính logits và loss, tính gradient rồi cập nhật trọng số.</p>
       <div class="loop card tint">
         <code>for x, y in tr:</code><span>một batch 128 ảnh</span>
         <code>loss = cross_entropy(model(tf(x)), y)</code><span>forward 1a → loss 1b</span>
@@ -454,7 +454,7 @@ details.hint>p{margin-top:.3em}
         <p class="what">TODO-2 <code>conv2d(x, w, b, padding)</code></p>
         <ol class="steps3">
           <li><div><code>cols = F.unfold(x, k, padding=padding)</code><span class="shp">→ (B, C_in·k·k, L), L = H_out·W_out</span></div></li>
-          <li><div><code>w.reshape(C_out, -1) @ cols + b</code><span class="shp">→ (B, C_out, L)</span></div></li>
+          <li><div><code>w.reshape(C_out, -1) @ cols + b[:, None]</code><span class="shp">→ (B, C_out, L)</span></div></li>
           <li><div><code>out.reshape(B, C_out, H_out, W_out)</code><span class="shp">H_out = H + 2·padding − k + 1</span></div></li>
         </ol>
         <details class="hint"><summary>Gợi ý 1 · ý tưởng</summary><p>Test thử cả k = 5, padding = 0: đừng viết cứng 3, 1 hay 28. Lấy B, H, W từ <code>x.shape</code>, C_out, k từ <code>w.shape</code>. Conv đầu của CNN: (128, 1, 28, 28) → (128, 9, 784) → (128, 8, 784) → (128, 8, 28, 28).</p>
@@ -481,7 +481,7 @@ details.hint>p{margin-top:.3em}
     <div class="stack">
       <ol class="qs">
         <li><div><b>Ít tham số hơn, có tốt hơn không?</b><span>So <code>raw_mlp</code> với <code>cnn</code> ở <code>val_acc</code> và <code>params</code>.</span></div></li>
-        <li><div><b>Xáo pixel: model nào mất nhiều hơn? Vì sao?</b><span>Dòng <code>--permute</code> so với dòng thường.</span></div></li>
+        <li><div><b>Xáo pixel: model nào mất nhiều hơn? Vì sao?</b><span>So hai lượt cùng seed 0, một lượt dùng ảnh gốc và một lượt dùng ảnh xáo.</span></div></li>
         <li><div><b>Dịch chữ số 4 pixel: CNN giữ được bao nhiêu?</b><span>Cột <code>val_shift4</code>. Đây là điểm yếu bạn sửa ở Bước 3.</span></div></li>
       </ol>
       <div class="cmdcol">
@@ -501,7 +501,7 @@ details.hint>p{margin-top:.3em}
         <figure><canvas id="v-shift" class="px"></canvas><figcaption>dịch phải 4 px</figcaption></figure>
         <figure><canvas id="v-perm" class="px"></canvas><figcaption>xáo pixel</figcaption></figure>
       </div>
-      <p class="note"><b>--permute</b>: một hoán vị cố định, giống nhau cho mọi ảnh, cả lúc train lẫn val/test. Mắt người chỉ thấy nhiễu; model thì sao? Đo đi.</p>
+      <p class="note"><b>--permute</b>: một hoán vị cố định, giống nhau cho mọi ảnh, cả lúc train lẫn val/test. So độ chính xác của hai lượt ở seed 0.</p>
       <p class="note"><b>val_shift4</b>: val khi chữ số dịch phải 4 px (chỗ trống tô màu nền), dùng để chọn ở Bước 3. <b>shift2_acc / shift4_acc</b>: như vậy trên test, chỉ để báo cáo. Dòng <code>--permute</code> để trống các cột này.</p>
     </div>
   </div>
@@ -514,7 +514,7 @@ details.hint>p{margin-top:.3em}
   <div class="body c2w">
     <div class="stack">
       <div class="card fill">Robot đọc chữ số trên biển báo, và chữ số không phải lúc nào cũng nằm giữa khung hình.<br><b>Mục tiêu: tăng <code>val_shift4</code>, mà <code>val_acc</code> giảm tối đa 0,5 điểm phần trăm so với CNN gốc.</b></div>
-      <p><b>A · giữ CNN, đổi một núm</b> so với gốc <code>w8-flatten</code> · hoặc <a href="#arch" data-go="arch"><b>B · đổi kiến trúc</b></a>. <span class="pill warn">mỗi lần đổi MỘT thứ</span></p>
+      <p><b>A · đổi một thiết lập của CNN</b> so với gốc <code>w8-flatten</code> · hoặc <a href="#arch" data-go="arch"><b>B · đổi kiến trúc</b></a>. <span class="pill warn">mỗi lần đổi MỘT thứ</span></p>
       <table class="t" aria-label="Các núm" style="font-size:.95em">
         <thead><tr><th>núm</th><th>lệnh (bấm: copy cả dòng)</th><th>config trong CSV</th></tr></thead>
         <tbody id="knobs"></tbody>
@@ -584,23 +584,23 @@ details.hint>p{margin-top:.3em}
 <!-- ===================== 8 · BƯỚC 3 · CHỌN ===================== -->
 <section class="slide" data-sec="s3" data-title="Bước 3 · Chọn bằng số" id="choose">
   <div class="kick">Bước 3 <span class="chip"><code>python summary.py</code></span></div>
-  <h2>Chọn bằng val, tin bằng 3 seed</h2>
+  <h2>Chọn cấu hình và kiểm tra qua ba seed</h2>
   <div class="body c2">
     <div class="stack">
       <ol class="qs">
-        <li><div><b>Thử ít nhất 3 thay đổi, seed 0, ít nhất một kiến trúc khác CNN.</b><span>So với CNN gốc seed 0: cùng seed là cùng tập val.</span></div></li>
-        <li><div><b>Lọc theo val_acc, rồi chọn val_shift4 cao nhất.</b><span>Giữ cấu hình có <code>val_acc</code> giảm tối đa 0,5 điểm phần trăm so với CNN gốc seed 0. Có thể thử ghép hai thay đổi sau khi đã đo riêng. Lượt ghép không tính vào ba thay đổi bắt buộc.</span></div></li>
+        <li><div><b>Thử ít nhất ba thay đổi riêng lẻ ở seed 0, gồm một kiến trúc khác CNN.</b><span>Ví dụ, thử CNN với augmentation, CNN với BatchNorm và LSTM. Dùng CNN gốc seed 0 để so trên cùng tập val.</span></div></li>
+        <li><div><b>Lọc theo <code>val_acc</code> rồi chọn <code>val_shift4</code> cao nhất.</b><span>Cho phép <code>val_acc</code> giảm tối đa 0,5 điểm phần trăm. Ví dụ, nếu CNN gốc đạt <code>0.982</code>, ngưỡng là <code>0.977</code>. Bạn có thể ghép hai thay đổi sau khi đã đo riêng. Chỉ các lượt riêng lẻ tính vào ba lượt bắt buộc.</span></div></li>
         <li><div><b>Chạy cấu hình chọn thêm <code>--seed 1</code>, <code>--seed 2</code>.</b><span>Kết luận bằng trung bình ± độ lệch chuẩn 3 seed.</span></div></li>
       </ol>
-      <p class="note"><code>summary.py</code>: mỗi (model, config) một dòng, xếp theo val; dòng <code>--permute</code> ở bảng riêng. <b>n</b> = số seed. Cột <b>test</b> đứng cuối, chỉ để báo cáo.</p>
+      <p class="note">Bảng xếp theo <code>val_acc</code> và tách các lượt <code>--permute</code>. <b>n</b> là số dòng được tổng hợp. Giữ một dòng cho mỗi tổ hợp <code>(model, config, seed, permute)</code>. Dùng cột test cho báo cáo cuối.</p>
       <svg id="errsvg" viewBox="0 0 400 104" role="img" aria-label="Hai khoảng trung bình cộng trừ độ lệch chuẩn" style="width:100%;display:block"></svg>
-      <p class="note">Seed đổi tập train, tập val và khởi tạo. <b>Chênh ít hơn độ lệch chuẩn: chưa kết luận.</b></p>
+      <p class="note">Seed thay đổi tập train, tập val và trọng số khởi tạo. So hai cấu hình ở từng seed và nêu mức dao động trong báo cáo.</p>
     </div>
     <div class="stack csvbox">
       <span class="lbl">DÁN results.csv CỦA BẠN (chạy trong trình duyệt, không gửi đi đâu)</span>
       <textarea id="csv-in" spellcheck="false" aria-label="Nội dung results.csv" placeholder="model,config,family,seed,permute,n_train,epochs,params,val_acc,val_shift4,test_acc,..."></textarea>
       <div class="hstack"><button type="button" class="btn primary" id="csv-go">Tóm tắt</button><button type="button" class="btn" id="csv-clear">Xoá</button><span class="note" id="csv-msg"></span></div>
-      <div class="csvout" id="csv-out"><p class="note">Bảng hiện ở đây: giống <code>summary.py</code>, mỗi (model, config) một dòng, xếp theo val.</p></div>
+      <div class="csvout" id="csv-out"><p class="note">Dán cả dòng tiêu đề của <code>results.csv</code> để xem bảng xếp theo <code>val_acc</code>.</p></div>
     </div>
   </div>
 </section>
@@ -643,31 +643,22 @@ details.hint>p{margin-top:.3em}
     <div class="stack scrolly">
       <ul class="cmds"><li><button type="button" class="cmd">python verify.py --rerun 2</button><span>PASS / FAIL từng mục, train lại hai dòng và đối chiếu các accuracy</span></li></ul>
       <ul class="chk">
-        <li>Các test TODO</li><li><code>raw_mlp</code> đủ 3 seed</li><li><code>cnn</code> gốc đủ 3 seed</li><li><code>--permute</code>: raw_mlp, cnn</li><li>≥ 3 thay đổi riêng lẻ ở seed 0</li><li>≥ 1 kiến trúc khác CNN ở seed 0</li>
-        <li>một cấu hình thử đủ 3 seed</li><li>không có dòng trùng</li><li>cùng <code>n_train</code></li><li><code>report.md</code> có số đo</li><li>2 dòng chạy lại khớp</li>
+        <li>Cả 7 test trong <code>tests/test_todos.py</code> qua</li><li><code>raw_mlp</code> đủ 3 seed</li><li><code>cnn</code> gốc đủ 3 seed</li><li><code>--permute</code>: raw_mlp, cnn</li><li>≥ 3 thay đổi riêng lẻ ở seed 0</li><li>≥ 1 kiến trúc khác CNN ở seed 0</li>
+        <li>một cấu hình thử đủ 3 seed</li><li>không có dòng trùng</li><li>cùng <code>n_train</code></li><li><code>report.md</code> có số đo</li><li>2 dòng chạy lại trong dung sai 0,003</li>
       </ul>
-      <div class="hstack"><button type="button" class="btn primary" id="copy-report">Copy mẫu report.md</button><span class="note">4 câu, có số từ CSV</span></div>
+      <div class="hstack"><button type="button" class="btn primary" id="copy-report">Sao chép mẫu báo cáo</button><span class="note">Điền bốn mục dựa trên kết quả của bạn.</span></div>
       <div class="trouble">
       <span class="lbl" style="margin-top:.4em">5 LỖI HAY GẶP</span>
       <details><summary><i>01</i><span>MNIST không tải được (mạng chặn, offline)</span></summary><p>Xin thư mục <code>data/MNIST/</code> từ một bạn đã tải được (hoặc USB của giảng viên), chép vào <code>data/</code> của bạn rồi chạy lại. Có file sẵn thì torchvision không tải nữa.</p></details>
       <details><summary><i>02</i><span>loss = nan</span></summary><p>Thường do 1b: exp rồi chia, hoặc log của 0. Dùng logsumexp. Vẫn nan: xem 1c có <b>trừ</b> lr·grad (không cộng) và có xoá grad không.</p></details>
       <details><summary><i>03</i><span>Lỗi shape (<code>mat1 and mat2 shapes cannot be multiplied</code>)</span></summary><p>In <code>x.shape</code> sau từng dòng và so với shape trên bảng Bước 1 / Bước 2. Hay gặp: quên duỗi ảnh (1a), quên đổi <code>b</code> thành (C_out, 1) (TODO-2), viết cứng 28 hay 3.</p></details>
-      <details><summary><i>04</i><span>verify.py báo dòng trùng</span></summary><p>Chạy lại cùng lệnh, cùng seed sẽ ghi thêm một dòng. Mở <code>results.csv</code>, xoá dòng thừa: mỗi (model, config, seed, permute) giữ một dòng.</p></details>
+      <details><summary><i>04</i><span>verify.py báo dòng trùng</span></summary><p>Trong <code>results.csv</code>, giữ một dòng do chương trình ghi cho mỗi tổ hợp <code>(model, config, seed, permute)</code>.</p></details>
       <details><summary><i>05</i><span>Máy chậm</span></summary><p>Cả lớp thống nhất <code>--n-train 20000</code> cho <b>mọi</b> lần chạy (verify.py đòi cùng <code>n_train</code>). Lỡ chạy với số khác: xoá <code>results.csv</code> và chạy lại.</p></details>
       </div>
     </div>
-    <div class="scrolly">
-      <span class="lbl">CHẤM ĐIỂM</span>
-      <table class="t" aria-label="Chấm điểm">
-        <tbody>
-          <tr><td class="n"><b>30</b></td><td>TODO-1a/b/c, TODO-2, TODO-3: 6 test PASS</td></tr>
-          <tr><td class="n"><b>15</b></td><td><code>results.csv</code> qua <code>verify.py</code>, do code của bạn sinh ra</td></tr>
-          <tr><td class="n"><b>15</b></td><td>Bước 3: mỗi dòng đổi một thứ, có ít nhất một kiến trúc khác CNN, chọn theo ngưỡng val_acc rồi xếp val_shift4, 3 seed</td></tr>
-          <tr><td class="n"><b>40</b></td><td>báo cáo: bốn câu, có số, có đề xuất và rủi ro</td></tr>
-          <tr><td class="n"><b>+10</b></td><td>Bước 4 (tùy chọn)</td></tr>
-          <tr><td class="n" style="color:var(--bad);white-space:nowrap"><b>trần 60</b></td><td>chọn theo <code>test_acc</code>, hoặc dòng CSV chạy lại không khớp</td></tr>
-        </tbody>
-      </table>
+    <div class="stack">
+      <h3>Tiêu chí chấm và file nộp</h3>
+      <p>Xem <a href="../RUBRIC.md">rubric</a> để biết điểm từng phần, cách tính lượt thử và dung sai khi chạy lại. Dùng <a href="../SUBMISSION.md">hướng dẫn nộp</a> để kiểm đủ file và đẩy repo cá nhân.</p>
     </div>
   </div>
 </section>
@@ -1002,55 +993,58 @@ G.summarize=summarize;
 function renderSummary(){
   var txt=$("#csv-in").value, msg=$("#csv-msg"), outEl=$("#csv-out");
   store("csv",txt.length<200000?txt:null);
-  if(!txt.trim()){outEl.innerHTML='<p class="note">Bảng hiện ở đây: giống <code>summary.py</code>, mỗi (model, config) một dòng, xếp theo val.</p>';msg.textContent="";return}
+  if(!txt.trim()){outEl.innerHTML='<p class="note">Dán cả dòng tiêu đề của <code>results.csv</code> để xem bảng xếp theo <code>val_acc</code>.</p>';msg.textContent="";return}
   var r=summarize(txt);
   if(r.err){outEl.innerHTML='<p class="err">'+esc(r.err)+'</p>';msg.textContent="";return}
   msg.textContent=r.rows.length+" nhóm"+(r.skipped?" · bỏ qua "+r.skipped+" dòng lỗi":"");
-  function pm(m,s){return m===null?"–":nf(m,2)+(s===null?" (1 seed)":" ± "+nf(s,2))}
+  function pm(m,s){return m===null?"–":nf(m,2)+(s===null?" (1 lượt)":" ± "+nf(s,2))}
   function tbl(rs,title){if(!rs.length)return "";return '<p class="note" style="margin-top:.3em"><b>'+title+'</b></p><table class="t"><thead><tr><th>model</th><th>config</th><th class="n">params</th><th class="n">n</th><th class="n">val %</th><th class="n">val shift4 %</th><th class="n">p95 ms</th><th class="n">train s</th><th class="n">test</th></tr></thead><tbody>'+
     rs.map(function(x){return '<tr><td>'+esc(x.model)+'</td><td>'+esc(x.config)+'</td><td class="n">'+nf(x.params)+'</td><td class="n">'+x.n+'</td><td class="n">'+pm(x.val,x.std)+'</td><td class="n">'+pm(x.sh,x.shstd)+'</td><td class="n">'+nf(x.p95,3)+'</td><td class="n">'+nf(x.ts,1)+'</td><td class="n" style="color:var(--ink3)">'+nf(x.test,2)+'</td></tr>'}).join("")+'</tbody></table>'}
-  outEl.innerHTML=tbl(r.rows.filter(function(x){return !x.permute}),"Ảnh thường, xếp theo val")+tbl(r.rows.filter(function(x){return x.permute}),"Shuffle test (--permute)");
+  outEl.innerHTML=tbl(r.rows.filter(function(x){return !x.permute}),"Ảnh thường, xếp theo val_acc")+tbl(r.rows.filter(function(x){return x.permute}),"Shuffle test (--permute)");
 }
 $("#csv-go").onclick=renderSummary;
 $("#csv-clear").onclick=function(){$("#csv-in").value="";renderSummary()};
 (function(){var s=store("csv");if(s){$("#csv-in").value=s;renderSummary()}})();
 
 /* ===================== Submit: report template ===================== */
-var REPORT=[
-"# Báo cáo N17 · <tên của bạn>",
-"",
-"Máy: <CPU/RAM> · n_train: <...> · số liệu từ results.csv (trung bình ± độ lệch chuẩn khi có 3 seed)",
-"",
-"## 1. Mạng thô vs CNN",
-"| model | params | val_acc (3 seed) | test_acc |",
-"|---|---|---|---|",
-"| raw_mlp |  |  |  |",
-"| cnn (w8-flatten) |  |  |  |",
-"",
-"Vì sao CNN ít tham số hơn mà vẫn tốt:",
-"",
-"## 2. Shuffle test (--permute)",
-"| model | val_acc thường | val_acc --permute | mất bao nhiêu |",
-"|---|---|---|---|",
-"| raw_mlp |  |  |  |",
-"| cnn |  |  |  |",
-"",
-"Điều đó nói gì về giả định của CNN:",
-"",
-"## 3. Bước 3: các thay đổi đã thử (seed 0, mỗi lượt riêng đổi một thứ)",
-"| model | config | val_acc | val_shift4 | params | p95_ms | train_s |",
-"|---|---|---|---|---|---|---|",
-"| cnn | w8-flatten (gốc) |  |  |  |  |  |",
-"|  |  |  |  |  |  |  |",
-"",
-"Thay đổi nào giúp chịu dịch, đổi lại mất gì? ...",
-"Kiến trúc khác CNN (RNN/LSTM/attention/Mamba) thắng hay thua CNN ở đây, và vì sao? ...",
-"",
-"## 4. Đề xuất cho robot",
-"Cấu hình chọn (chọn theo val): ...",
-"Model/config chọn: ... (ghi đúng tên trong CSV). So với CNN gốc seed 0: val_acc giảm ... điểm phần trăm; val_shift4 ... . Số đo 3 seed: val_acc ... ± ..., val_shift4 ... ± ..., test_acc ... ± ...",
-"Một rủi ro còn lại: ...",
-""].join("\n");
+var REPORT = [
+  "# Báo cáo Day 17",
+  "",
+  "Số ảnh train (`n_train`) và máy chạy",
+  "",
+  "## 1. MLP và CNN",
+  "",
+  "| Model | Tham số | val_acc qua 3 seed |",
+  "|---|---:|---:|",
+  "| raw_mlp | | |",
+  "| cnn w8-flatten | | |",
+  "",
+  "Giải thích vai trò của việc dùng chung kernel khi so hai model.",
+  "",
+  "## 2. Xáo pixel ở seed 0",
+  "",
+  "| Model | val_acc ảnh gốc | val_acc ảnh xáo | Chênh lệch (điểm phần trăm) |",
+  "|---|---:|---:|---:|",
+  "| raw_mlp | | | |",
+  "| cnn | | | |",
+  "",
+  "Giải thích tác động của việc xáo pixel lên từng model.",
+  "",
+  "## 3. Thử nghiệm ở seed 0",
+  "",
+  "| Model | Config | val_acc | val_shift4 | params | p95_ms | train_s |",
+  "|---|---|---:|---:|---:|---:|---:|",
+  "| cnn | w8-flatten | | | | | |",
+  "",
+  "Thêm một dòng cho mỗi cấu hình thử. So ít nhất một kiến trúc khác với CNN gốc và nêu sự đánh đổi.",
+  "",
+  "## 4. Cấu hình đề xuất",
+  "",
+  "- Ghi model, config và lý do chọn dựa trên `val_acc` và `val_shift4` ở seed 0.",
+  "- Ghi trung bình ± độ lệch chuẩn qua ba seed cho CNN gốc và cấu hình đề xuất. Dùng `val_acc`, `val_shift4` và `test_acc`.",
+  "- Nêu một rủi ro khi dùng cấu hình này ngoài thực tế.",
+  ""
+].join("\n");
 $("#copy-report").onclick=function(){copyText(REPORT)};
 G.report=REPORT;
 

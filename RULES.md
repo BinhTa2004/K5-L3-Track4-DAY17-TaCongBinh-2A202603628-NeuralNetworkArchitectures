@@ -4,7 +4,7 @@
 
 - Mỗi học viên nộp repo cá nhân theo [hướng dẫn nộp](SUBMISSION.md), gồm mã thực hiện TODO, `results.csv` do mã nộp sinh ra và `report.md` dùng số đo của chính bài.
 - Khi so cấu hình, thử từng thay đổi riêng ở seed 0 và dùng cùng số ảnh train cho mọi lượt phân loại. Mặc định có 55.000 ảnh train. Nếu lớp dùng cấu hình nhẹ do Coach thông báo, áp dụng cùng giá trị `--n-train` cho mọi lượt.
-- Chọn cấu hình bằng tập val theo ngưỡng ở [rubric](RUBRIC.md). Dùng số đo trên test cho báo cáo cuối. Nếu chạy cùng một cấu hình và seed nhiều lần, giữ một dòng do chương trình ghi cho lượt chạy đó và giữ nguyên số đo của dòng được chọn.
+- Chọn cấu hình bằng tập val theo ngưỡng ở [rubric](RUBRIC.md). Dùng số đo trên test cho báo cáo cuối. Giữ một dòng do chương trình ghi cho mỗi tổ hợp `(model, config, seed, permute)`. Giữ nguyên số đo trong dòng đã chọn.
 - Giữ mã và test trong cấu trúc repo để Coach chạy lại. Xem [rubric](RUBRIC.md) để biết bằng chứng và cách tính điểm cho phần bắt buộc và bonus.
 
 ## Dùng AI và trao đổi bài
